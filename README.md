@@ -4,8 +4,8 @@ R pipeline for GWAS and genomic prediction on the IMDP mungbean panel (Weilv-9 a
 
 ## Status
 
-Implemented: configuration loading, phenotype input for line BLUEs, genotype preparation.
-Planned: two-stage phenotype analysis with optional SpATS, GAPIT3 and GEMMA GWAS, GP model testing, Quarto report.
+Implemented: configuration loading, phenotype input for line BLUEs, genotype preparation, GWAS (GAPIT3 and GEMMA) with a common summary.
+Planned: two-stage phenotype analysis with optional SpATS, GP model testing, Quarto report.
 
 ## Data
 
@@ -39,10 +39,24 @@ For each trait the module keeps lines that have both genotypes and phenotypes, r
 
 For the pod traits (368 lines), 17,353 of the 17,928 SNPs pass the recomputed filters (missing rate at most 0.10, MAF at least 0.03).
 
+## GWAS step
+
+GAPIT3 runs each model listed under `gwas: gapit: models` (MLM, FarmCPU, BLINK) in its own folder. GEMMA runs a univariate LMM (Wald test) and, when `gwas: gemma: multivariate_traits` lists other columns of the same phenotype file, a multivariate LMM. All methods use the same markers, VanRaden kinship and principal components from the genotype step.
+
+GEMMA has no Windows build. On Windows, install GEMMA inside WSL and set `paths: gemma_bin: "wsl gemma"` in `config/defaults.yaml`; file paths are converted automatically. If GEMMA is not found, the step is skipped with a note in the log.
+
+One significance rule is applied to all methods (`gwas: threshold`):
+
+- `bonferroni`: alpha divided by the number of SNPs
+- `meff`: alpha divided by the effective number of tests (Li and Ji 2005), computed per chromosome
+- `fdr`: Benjamini-Hochberg q-values at alpha, within each method
+
+Outputs in `gwas/`: per-method results, `all_methods.csv`, `significant_snps.csv`, `overlap.csv` (methods detecting each significant SNP), `summary.csv` (genomic inflation factor and number of hits per method) and Manhattan and QQ plots in `gwas/plots/`.
+
 ## Output
 
 `output/<trait>/<run_id>/` contains `pheno/`, `geno/`, `gwas/`, `gp/`, `logs/`, the resolved configuration (`config_used.yaml`) and `sessionInfo.txt`. Passing the same `run_id` as a second argument reuses completed steps; set `run: force: true` to recompute them.
 
 ## Required packages
 
-yaml, data.table, genio. Later modules add GAPIT, SpATS, lme4, BGLR, rrBLUP, ranger, xgboost and quarto.
+yaml, data.table, genio, ggplot2, GAPIT (from GitHub: `remotes::install_github("jiabowang/GAPIT")`), and the GEMMA executable. Later modules add SpATS, lme4, BGLR, rrBLUP, ranger, xgboost and quarto.
