@@ -1,0 +1,32 @@
+# Copy this file to config/traits/<trait>.yaml and edit.
+# Only settings that differ from config/defaults.yaml need to be listed.
+
+trait:
+  name: my_trait            # used for the output folder
+  column: my_trait_column   # column in the phenotype file
+  units: ""
+  transform: none           # none | log | sqrt
+
+phenotype:
+  file: data/phenotypes/my_trait.csv
+  id_col: genotype
+  input_type: plot          # plot (raw field data, two-stage) | blue (one value per line)
+  env_cols: [location, year]
+  design:
+    rep_col: rep
+    block_col: block
+    row_col: row            # needed only for SpATS
+    col_col: col
+  outliers: { method: studentized_residual, threshold: 3.5 }
+  stage1:
+    spatial: true
+    model: "~ rep + (1|rep:block)"
+  stage2:
+    method: weighted_blue
+    env_subset: all
+
+# Any block from defaults.yaml (genotype, gwas, gp, report) can be repeated here
+# with changed values, for example:
+# gwas:
+#   gapit:
+#     models: [BLINK]

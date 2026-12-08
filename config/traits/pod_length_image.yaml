@@ -1,0 +1,13 @@
+# Example trait using the pod phenotyping BLUEs (one value per line, 368 lines).
+# The phenotype step is skipped because input_type is blue.
+
+trait:
+  name: pod_length_image
+  column: pod_length_image
+  units: cm
+  transform: none
+
+phenotype:
+  file: data/phenotypes/pod_traits_blues.csv
+  id_col: Taxa
+  input_type: blue

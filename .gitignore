@@ -1,0 +1,12 @@
+# Data are distributed separately; keep folder placeholders only
+data/genotypes/*
+!data/genotypes/duplicates_drop.txt
+!data/genotypes/README.md
+data/phenotypes/*
+!data/phenotypes/README.md
+output/
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/

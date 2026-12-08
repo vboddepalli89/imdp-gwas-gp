@@ -1,0 +1,41 @@
+# Shared settings for all traits. A trait config overrides any value here.
+
+paths:
+  output_root: output
+  genotype_prefix: data/genotypes/Final_GWAS_Named_Filtered   # PLINK .bed/.bim/.fam, read-only
+  drop_ids: data/genotypes/duplicates_drop.txt                # one sample ID per line
+  gemma_bin: gemma        # full path if GEMMA is not on PATH; Windows needs WSL
+
+run:
+  seed: 2026
+  cores: 4
+  force: false            # rerun steps even when outputs exist
+
+genotype:
+  maf_min: 0.03           # recomputed on the lines retained for each trait
+  max_missing: 0.10       # per-SNP missing rate on retained lines
+  impute: mean            # mean | mode
+  n_pcs: 3
+  kinship: vanraden
+
+gwas:
+  response: stage2_blue
+  gapit:
+    models: [MLM, FarmCPU, BLINK]
+  gemma:
+    univariate: true
+    multivariate_traits: []
+  threshold: bonferroni   # bonferroni | fdr | meff
+  alpha: 0.05
+
+gp:
+  response: stage2_blue
+  models: [GBLUP, rrBLUP, BayesB, BayesC, BL, RKHS, RF, XGBoost, GWAS_GBLUP]
+  bglr: { nIter: 12000, burnIn: 2000 }
+  gwas_assisted: { method: BLINK, top_n: 10 }
+  gxe: { models: [MM, MDs, MDe] }
+  cv: { schemes: [CV1], k: 5, reps: 10 }
+
+report:
+  render: true
+  sections: [pheno, gwas, gp]
