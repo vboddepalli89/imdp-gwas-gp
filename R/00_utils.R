@@ -37,7 +37,7 @@ init_run <- function(cfg, run_id = format(Sys.time(), "%Y%m%d_%H%M")) {
   }
   yaml::write_yaml(cfg, file.path(out, "config_used.yaml"))
   writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))
-  cfg$out_dir <- out
+  cfg$out_dir <- normalizePath(out, winslash = "/")
   cfg$log_file <- file.path(out, "logs", "run.log")
   cfg
 }
