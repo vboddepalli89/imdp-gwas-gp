@@ -67,7 +67,7 @@ prepare_genotypes <- function(cfg, pheno_ids) {
   Z <- sweep(M, 2, 2 * p)
   K <- tcrossprod(Z) / (2 * sum(p * (1 - p)))
 
-  pcs <- prcomp(M, center = TRUE, scale. = FALSE, rank. = gc$n_pcs)
+  pcs <- prcomp(M, center = TRUE, scale. = FALSE, rank. = gc$max_pcs)
   pc_df <- data.frame(Taxa = rownames(M), pcs$x)
   var_expl <- pcs$sdev^2 / sum(pcs$sdev^2)
 

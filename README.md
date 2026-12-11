@@ -4,7 +4,7 @@ R pipeline for GWAS and genomic prediction on the IMDP mungbean panel (Weilv-9 a
 
 ## Status
 
-Implemented: configuration loading, phenotype input for line BLUEs, genotype preparation, GWAS (GAPIT3 and GEMMA) with a common summary.
+Implemented: configuration loading, phenotype input for line BLUEs, genotype preparation, population structure, GWAS (GAPIT3 and GEMMA) with a common summary.
 Planned: two-stage phenotype analysis with optional SpATS, GP model testing, Quarto report.
 
 ## Data
@@ -39,9 +39,18 @@ For each trait the module keeps lines that have both genotypes and phenotypes, r
 
 For the pod traits (368 lines), 17,353 of the 17,928 SNPs pass the recomputed filters (missing rate at most 0.10, MAF at least 0.03).
 
+## Population structure step
+
+Run on the lines retained for each trait; outputs go to `structure/`.
+
+- Number of PCs (Q): with `genotype: n_pcs: auto`, the number of PCs (0 to `max_pcs`) that minimises the BIC of a linear model of the trait on the PCs, as in GAPIT's model selection. An integer fixes the number. The chosen PCs are written to `pcs_used.csv` and used as covariates by GAPIT and GEMMA. A scree plot and a PC1 by PC2 plot are also written.
+- Kinship (K): heatmap of the VanRaden matrix, lines ordered by hierarchical clustering.
+- LD decay: r2 for SNP pairs within `structure: ld_max_dist_kb`, fitted with the Hill and Weir (1988) expectation. The distance at which fitted r2 falls to half its maximum is reported per chromosome and genome-wide (`ld_decay.csv`). This distance will define the window for candidate genes.
+- Ancestry: `LEA::snmf` for K in the configured range, with K chosen by the lowest cross-entropy. Ancestry coefficients and group assignments are in `snmf_Q.csv`.
+
 ## GWAS step
 
-GAPIT3 runs each model listed under `gwas: gapit: models` (MLM, FarmCPU, BLINK) in its own folder. GEMMA runs a univariate LMM (Wald test) and, when `gwas: gemma: multivariate_traits` lists other columns of the same phenotype file, a multivariate LMM. All methods use the same markers, VanRaden kinship and principal components from the genotype step.
+GAPIT3 runs each model listed under `gwas: gapit: models` (MLM, CMLM, FarmCPU, BLINK) in its own folder. GEMMA runs a univariate LMM (Wald test) and, when `gwas: gemma: multivariate_traits` lists other columns of the same phenotype file, a multivariate LMM. All methods use the same markers, VanRaden kinship and principal components from the genotype step.
 
 GEMMA has no Windows build. On Windows, install GEMMA inside WSL and set `paths: gemma_bin: "wsl gemma"` in `config/defaults.yaml`; file paths are converted automatically. If GEMMA is not found, the step is skipped with a note in the log.
 
@@ -59,4 +68,4 @@ Outputs in `gwas/`: per-method results, `all_methods.csv`, `significant_snps.csv
 
 ## Required packages
 
-yaml, data.table, genio, ggplot2, GAPIT (from GitHub: `remotes::install_github("jiabowang/GAPIT")`), and the GEMMA executable. Later modules add SpATS, lme4, BGLR, rrBLUP, ranger, xgboost and quarto.
+yaml, data.table, genio, ggplot2, LEA (Bioconductor), GAPIT (from GitHub: `remotes::install_github("jiabowang/GAPIT")`), and the GEMMA executable. Later modules add SpATS, lme4, BGLR, rrBLUP, ranger, xgboost and quarto.

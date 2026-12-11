@@ -30,7 +30,7 @@ run_gapit <- function(cfg, pheno) {
   M <- readRDS(out_path(cfg, "geno", "geno_012.rds"))
   map <- read.csv(out_path(cfg, "geno", "map.csv"))
   K <- readRDS(out_path(cfg, "geno", "kinship.rds"))
-  pcs <- read.csv(out_path(cfg, "geno", "pcs.csv"))
+  pcs <- read.csv(out_path(cfg, "structure", "pcs_used.csv"))
 
   ids <- intersect(pheno$Taxa, rownames(M))
   myY <- data.frame(Taxa = ids, pheno$y[match(ids, pheno$Taxa)])
@@ -38,7 +38,7 @@ run_gapit <- function(cfg, pheno) {
   myGD <- data.frame(Taxa = ids, M[ids, , drop = FALSE], check.names = FALSE)
   myGM <- map[, c("SNP", "Chromosome", "Position")]
   myKI <- data.frame(Taxa = ids, K[ids, ids], check.names = FALSE)
-  myCV <- pcs[match(ids, pcs$Taxa), ]
+  myCV <- if (ncol(pcs) > 1) pcs[match(ids, pcs$Taxa), ] else NULL
 
   out <- list()
   for (i in seq_along(models)) {
