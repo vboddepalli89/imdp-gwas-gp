@@ -14,6 +14,7 @@ log_msg(cfg, "Trait: ", cfg$trait$name, "  Output: ", cfg$out_dir)
 
 pheno <- prepare_phenotypes(cfg)
 prepare_genotypes(cfg, pheno$Taxa)
+run_structure(cfg, pheno)
 
 if ("gwas" %in% unlist(cfg$report$sections)) {
   gwas_res <- rbind(run_gapit(cfg, pheno), run_gemma(cfg, pheno))

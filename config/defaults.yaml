@@ -15,13 +15,18 @@ genotype:
   maf_min: 0.03           # recomputed on the lines retained for each trait
   max_missing: 0.10       # per-SNP missing rate on retained lines
   impute: mean            # mean | mode
-  n_pcs: 3
+  n_pcs: auto            # integer, or auto (BIC of trait on 0..max_pcs PCs)
+  max_pcs: 10
   kinship: vanraden
+
+structure:
+  ld_max_dist_kb: 1000    # SNP pairs up to this distance are used for LD decay
+  snmf: { run: true, K: [1, 8], reps: 5 }
 
 gwas:
   response: stage2_blue
   gapit:
-    models: [MLM, FarmCPU, BLINK]
+    models: [MLM, CMLM, FarmCPU, BLINK]
   gemma:
     univariate: true
     multivariate_traits: []

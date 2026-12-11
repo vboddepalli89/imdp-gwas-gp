@@ -62,7 +62,7 @@ run_gemma <- function(cfg, pheno) {
 
   K <- readRDS(out_path(cfg, "geno", "kinship.rds"))[ids, ids]
   write.table(K, file.path(dir, "kinship.txt"), quote = FALSE, row.names = FALSE, col.names = FALSE)
-  pcs <- read.csv(out_path(cfg, "geno", "pcs.csv"))
+  pcs <- read.csv(out_path(cfg, "structure", "pcs_used.csv"))
   cov <- cbind(1, as.matrix(pcs[match(ids, pcs$Taxa), -1, drop = FALSE]))
   write.table(cov, file.path(dir, "covariates.txt"), quote = FALSE, row.names = FALSE, col.names = FALSE)
 

@@ -32,7 +32,7 @@ load_config <- function(trait_file, defaults_file = "config/defaults.yaml") {
 # Create the run folder output/<trait>/<run_id>/ with its subfolders.
 init_run <- function(cfg, run_id = format(Sys.time(), "%Y%m%d_%H%M")) {
   out <- file.path(cfg$paths$output_root, cfg$trait$name, run_id)
-  for (d in c("geno", "pheno", "gwas", "gp", "logs")) {
+  for (d in c("geno", "structure", "pheno", "gwas", "gp", "logs")) {
     dir.create(file.path(out, d), recursive = TRUE, showWarnings = FALSE)
   }
   yaml::write_yaml(cfg, file.path(out, "config_used.yaml"))
