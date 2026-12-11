@@ -40,7 +40,7 @@ ld_pairs <- function(M, map, max_dist) {
 # half of its maximum.
 ld_decay <- function(pairs, n) {
   pairs <- pairs[is.finite(pairs$r2), ]
-  fit <- nls(r2 ~ hill_weir(rho * dist, n), data = pairs, start = list(rho = 0.001),
+  fit <- nls(r2 ~ hill_weir(rho * dist, n), data = pairs, start = list(rho = 1e-5),
              control = nls.control(maxiter = 200, warnOnly = TRUE))
   rho <- coef(fit)[["rho"]]
   grid <- seq(0, max(pairs$dist), length.out = 5000)
